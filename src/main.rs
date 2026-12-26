@@ -1,5 +1,6 @@
 pub mod ffmpeg;
 pub mod fs_helper;
+pub mod whisper;
 
 use std::fmt::Display;
 use std::fs::DirEntry;
@@ -96,6 +97,8 @@ fn main() {
         }
     }
 
+    whisper::Whisper::check_model_and_install_if_needed();
+
     for file in app_state.files{
         let result = ffmpeg::FFMpeg::save_audio_from_file(&file);
         // TODO: Use whisper-cli to extract transcription from audio files.
@@ -104,7 +107,7 @@ fn main() {
         // Ollama and Azure OpenAI provider.
         match result{
             Ok(result_string) => {
-                println!("{}", &result_string);
+               std::fs::remove_file(&result_string);
             },
             Err(_) => {}
         }
