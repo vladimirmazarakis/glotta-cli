@@ -1,6 +1,7 @@
 use std::process;
 use serde_json::{self, Value};
 use serde::{Serialize, Deserialize};
+use crate::fs_helper::FSHelper;
 
 pub struct FFMpeg;
 
@@ -60,14 +61,15 @@ impl FFMpeg{
             return Err(String::from("Could not retrieve audio codec in order to extract audio from video. Make sure the file provided is a video file."));
         }
 
+        if audio_codec != "mp3"{
+            return Ok(FFMpeg::recode_audio_file_to_mp3(path).unwrap());
+        }
+
         let mut audio_output_path = path.clone();
-        audio_output_path.push('.');
-        audio_output_path.push_str(&audio_codec);
+        audio_output_path.push_str(".mp3");
 
-        println!("{}", &audio_output_path);
-
-        // TODO, check if file exists and delete it before executing FFMPEG
-
+        FSHelper::delete_file_if_exists(&audio_output_path);        
+        
         let command_status = process::Command::new("ffmpeg")
             .args(["-i", path, "-vn", "-acodec", "copy", &audio_output_path, "-v", "quiet"])
             .status()
@@ -79,7 +81,22 @@ impl FFMpeg{
 
         Ok(audio_output_path)
     }
+
+    pub fn recode_audio_file_to_mp3(path: &String) -> Result<String, String>{
+        let mut new_file_path = path.clone();
+        new_file_path.push_str(".mp3");
+
+        FSHelper::delete_file_if_exists(&new_file_path);
+
+        let command_status = process::Command::new("ffmpeg")
+            .args(["-i", path, "-v", "quiet", "-vn", "-b:a", "192k", &new_file_path])
+            .status()
+            .expect("Recoding process should complete succesfully.");
+
+        if !command_status.success() {
+            return Err(String::from("Recoding failed."));
+        }
+
+        Ok(new_file_path)
+    }
 }
-
-
-

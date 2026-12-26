@@ -1,4 +1,5 @@
 pub mod ffmpeg;
+pub mod fs_helper;
 
 use std::fmt::Display;
 use std::fs::DirEntry;
@@ -97,6 +98,10 @@ fn main() {
 
     for file in app_state.files{
         let result = ffmpeg::FFMpeg::save_audio_from_file(&file);
+        // TODO: Use whisper-cli to extract transcription from audio files.
+        // TODO: Later add a remote provider for FastWhisper maybe OpenAI
+        // TODO: Implement translation of those subtitles to desired languages using 2 providers:
+        // Ollama and Azure OpenAI provider.
         match result{
             Ok(result_string) => {
                 println!("{}", &result_string);
